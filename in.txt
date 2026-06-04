@@ -1,0 +1,66 @@
+units metal
+atom_style full
+dimension 3
+boundary p p p
+neighbor 1.0 bin
+timestep 0.001
+neigh_modify every 1 delay 0 check yes
+neigh_modify one 5000
+
+read_data data.txt
+#replicate 15 15 15
+#write_data 1.txt
+
+kspace_style pppm 1e-4
+pair_style hybrid/overlay buck/coul/long 10 lennard/mdf 2.5 3 
+pair_coeff	1 1 buck/coul/long 0 0.1 0
+pair_coeff	1 2 buck/coul/long 0	 0.1 0
+pair_coeff	1 3 buck/coul/long 0 0.1 0
+pair_coeff	1 4 buck/coul/long 7042.59 0.2317 101.50 
+pair_coeff 1 4 lennard/mdf 101.5 0
+pair_coeff	1 5 buck/coul/long 0	 0.1 0
+pair_coeff	2 2 buck/coul/long 0	 0.1 0
+pair_coeff	2 3 buck/coul/long 0 0.1 0
+pair_coeff	2 4 buck/coul/long 14509.63 0.2438 30.83
+pair_coeff 2 4 lennard/mdf 30.83 0
+pair_coeff	2 5 buck/coul/long 0	 0.1 0
+pair_coeff	3 3 buck/coul/long 0 0.1 0
+pair_coeff	3 4 buck/coul/long 2153.80 0.2908 0.00 
+pair_coeff	3 5 buck/coul/long 0 0.1 0
+pair_coeff	4 4 buck/coul/long 4869.99 0.2402 27.22 
+pair_coeff 4 4 lennard/mdf 27.22 0
+pair_coeff	4 5 buck/coul/long 876.86 0.2589 0.00 
+pair_coeff	5 5 buck/coul/long 0 0.1 0
+
+thermo 100
+thermo_style custom step temp etotal lx ly lz pxx pyy pzz pyz press
+
+#fix zwalls all wall/reflect zlo EDGE zhi EDGE
+#velocity all create 300 52013 rot yes dist gaussian
+dump a all custom 1000 nvt.lammpstrj id type x y z
+fix nvt all nvt temp 300 300 0.005
+run 1
+unfix nvt
+undump a
+
+compute s all stress/atom NULL
+compute v all voronoi/atom
+compute p all reduce sum c_s[1] c_s[2] c_s[3]
+variable gpress equal -(c_p[1]+c_p[2]+c_p[3])/(3*vol)
+
+reset_timestep 0
+
+fix 1 all npt temp 300 300 0.05 x 0 0 0.1 z 0 0 0.1
+fix 2 all deform 5001 y erate 0.0001 remap x units box
+variable stressx atom c_s[1]/c_v[1]/10000
+variable stressy atom c_s[2]/c_v[1]/10000
+variable stressz atom c_s[3]/c_v[1]/10000
+variable stressxy atom c_s[4]/c_v[1]/10000
+variable stressxz atom c_s[5]/c_v[1]/10000
+variable stressyz atom c_s[6]/c_v[1]/10000
+variable von_press atom sqrt(0.5*((c_s[1]-c_s[2])^2+(c_s[1]-c_s[3])^2+(c_s[2]-c_s[3])^2+6*(c_s[4]^2+c_s[5]^2+c_s[6]^2)))/10000/c_v[1]
+compute d all displace/atom
+fix ave all ave/atom 1 1000 5000 c_d[2] c_d[3] v_stressy v_stressz v_stressyz v_von_press
+dump 1 all custom 5000 displacement.lammpstrj id type x y z f_ave[1] f_ave[2] f_ave[3] f_ave[4] f_ave[5] f_ave[6]
+
+run 400000
