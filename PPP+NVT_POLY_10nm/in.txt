@@ -1,0 +1,68 @@
+units metal
+atom_style full
+dimension 3
+boundary p p p
+neighbor 1.0 bin
+timestep 0.001
+neigh_modify every 1 delay 0 check yes
+neigh_modify one 5000
+
+read_data data.txt
+#replicate 2 40 100
+#write_data 1.txt
+
+kspace_style pppm 1e-4
+pair_style hybrid/overlay buck/coul/long 10 lennard/mdf 2.5 3 
+pair_coeff	1 1 buck/coul/long 0 0.1 0
+pair_coeff	1 2 buck/coul/long 0	 0.1 0
+pair_coeff	1 3 buck/coul/long 14509.63 0.2438 30.83 
+pair_coeff 1 3 lennard/mdf 30.83 0
+pair_coeff	1 4 buck/coul/long 0 0.1 0
+pair_coeff	1 5 buck/coul/long 0	 0.1 0
+pair_coeff	2 2 buck/coul/long 0	 0.1 0
+pair_coeff	2 3 buck/coul/long 2153.80 0.2908 0.00  
+pair_coeff	2 4 buck/coul/long 0 0.1 0
+pair_coeff	2 5 buck/coul/long 0	 0.1 0
+pair_coeff	3 3 buck/coul/long 4869.99 0.2402 27.22
+pair_coeff 3 3 lennard/mdf 27.22 0  
+pair_coeff	3 4 buck/coul/long 876.86 0.2589 0.00 
+pair_coeff	3 5 buck/coul/long 7042.59 0.2317 101.50  
+pair_coeff 3 5 lennard/mdf 101.5 0
+pair_coeff	4 4 buck/coul/long 0 0.1 0
+pair_coeff	4 5 buck/coul/long 0 0.1 0
+pair_coeff	5 5 buck/coul/long 0 0.1 0
+
+#region 1 block INF INF 255.8806978 265.8806978 595.6797271 695.6797271 units box 
+#delete_atoms region 1 compress no
+#reset_atoms id
+#write_data 1.txt
+
+group Li type 4
+group Zr type 2
+group O type 3
+
+#delete_atoms random count 2 no Li NULL 482793
+#delete_atoms random count 3 no Zr NULL 482793
+#reset_atoms id
+#write_data 1.txt
+
+min_style cg
+minimize 1e-15 1e-15 200000 200000
+
+reset_timestep 0
+
+thermo 100 
+thermo_style custom step temp etotal lx ly lz pxx pyy pzz press 
+#velocity all create 300.0 52013 rot yes dist gaussian
+fix 1 all npt temp 300 300 0.05 iso 1.01325 1.01325 0.25
+dump 1 all custom 1000000 npt.lammpstrj id type x y z
+run 10000
+
+unfix 1
+undump 1
+reset_timestep 0
+
+fix 1 all nvt temp 300 300 0.05 
+fix 2 all deform 100 y erate 0.0001 remap x units box
+dump 1 all custom 100000 displacement.lammpstrj id type x y z 
+run 1000000
