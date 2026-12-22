@@ -1,4 +1,4 @@
-# J-integral-sensivity-for-Li6.25Al0.25La3Zr2O12-A-MD-study
+# Fracture mechanics and conventional mechanics methods for the paper
 The in.txt file is input file for MD simulation;
 After opening it, you need to set the replicate number for the unit cell (initial structure relaxed by VASP), such as 2x40x100 for this work; Polycrystalline structure could be constructed by ATOMSK software, as mentioned in the paper;
 Then relax the structure until energy is stable;
