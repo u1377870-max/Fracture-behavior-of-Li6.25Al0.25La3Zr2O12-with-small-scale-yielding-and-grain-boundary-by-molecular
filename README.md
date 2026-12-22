@@ -1,11 +1,11 @@
 # J-integral-sensivity-for-Li6.25Al0.25La3Zr2O12-A-MD-study
 The in.txt file is input file for MD simulation;
-After opening it, you need to set the replicate number for the unit cell (initial structure relaxed by VASP), such as 2x40x100 for this work;
+After opening it, you need to set the replicate number for the unit cell (initial structure relaxed by VASP), such as 2x40x100 for this work; Polycrystalline structure could be constructed by ATOMSK software, as mentioned in the paper;
 Then relax the structure until energy is stable;
 Then you need to define a rectangle region in the center of the plate, such as 1 nm width and 12 nm length; for both single-crystalline and polycrystalline;
 After you obtain the structure, you need to adjust the atom number, such as delete frame atoms (Zr, O), to make sure the charge neutral;
 Then run the relaxation with 10000 steps;
 Then fix deform to generate the stress and displacement fields for single crystalline, or stress-strain data for polycrystalline;
-I did not include the structure files in this drive, and you may construct the structure by yourself to see the reproducibility. Or you may contact me, and I could share it with you.
+I did not include the structure files in this drive because they are large, and you may construct the structure by yourself and use the method in the input files here to see the reproducibility. Or you may contact me, and I could share it with you.
 Let me know if you have more questions or suggestions, and thank you for your attention.
 
