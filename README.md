@@ -9,3 +9,5 @@ Then fix deform to generate the stress and displacement fields for single crysta
 I did not include the structure files in this drive because they are large, and you may construct the structure by yourself and use the method in the input files here to see the reproducibility. Or you may contact me, and I could share it with you.
 Let me know if you have more questions or suggestions, and thank you for your attention.
 
+NOTICE: The loading-unloading is at the strain of 0.032, but the JIc, displacement map, stress map used the information at the strain of being 0.031. At 0.031, the crack is going to propagate. The 0.031 in the paper is for the consistency of the words.
+
