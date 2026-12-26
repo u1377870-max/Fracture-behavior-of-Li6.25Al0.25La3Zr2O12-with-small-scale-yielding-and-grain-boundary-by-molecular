@@ -1,5 +1,5 @@
 # Fracture mechanics and conventional mechanics methods for the paper
-NOTICE: The loading-unloading is at the strain of 0.032, but the JIc, displacement map, stress map used the information at the strain of being 0.031. At 0.031, the crack is going to propagate. The 0.031 in the loading-unloading part should be 0.032 (0.031 is for consistency of words).
+NOTICE: The loading-unloading is at the strain of 0.032, but the JIc, displacement map, stress map used the information at the strain of being 0.031. At 0.031, the crack is going to propagate. The 0.031 in the loading-unloading part should be 0.032 (0.031 is for consistency of words). The 0.031 loading-unloading Figure is in this drive above.
 
 
 The in.txt file is input file for MD simulation;
